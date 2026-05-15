@@ -3,35 +3,51 @@ pipeline {
 
     environment {
         IMAGE_NAME = "dragon-fire-app"
-        DOCKER_USER = "YOUR_DOCKER_USERNAME"
+        DOCKER_REPO = "simbudevops7497/dragon-fire-app"
     }
 
     stages {
 
-        stage('Clone Repo') {
+        stage('Clone Github Repository') {
             steps {
                 git branch: 'main',
+                changelog: false,
+                poll: false,
                 url: 'https://github.com/simbudevops/jenproject_1.git'
+
+                sh 'pwd'
             }
         }
 
         stage('Install Dependencies') {
             steps {
                 sh '''
-                pip3 install -r requirements.txt
+                    pip3 install -r requirements.txt
                 '''
             }
         }
 
-        stage('Test Application') {
+        stage('Build') {
             steps {
-                sh 'pytest'
+                sh '''
+                    python3 -m py_compile app.py
+                '''
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh '''
+                    pytest
+                '''
             }
         }
 
         stage('Maven Build') {
             steps {
-                sh 'mvn clean install'
+                sh '''
+                    mvn clean install
+                '''
             }
         }
 
@@ -39,50 +55,39 @@ pipeline {
             steps {
                 withSonarQubeEnv('sonarqube') {
                     sh '''
-                    sonar-scanner
+                        sonar-scanner
                     '''
                 }
             }
         }
 
-        stage('Docker Build') {
+        stage('Docker Tag & Push') {
             steps {
-                sh '''
-                docker build -t $DOCKER_USER/$IMAGE_NAME .
-                '''
-            }
-        }
 
-        stage('Docker Login') {
-            steps {
                 withCredentials([
                     usernamePassword(
-                        credentialsId: 'dockerhub',
-                        usernameVariable: 'DOCKER_USERNAME',
-                        passwordVariable: 'DOCKER_PASSWORD'
+                        credentialsId: 'simbudevops7497',
+                        passwordVariable: 'password',
+                        usernameVariable: 'username'
                     )
                 ]) {
 
                     sh '''
-                    echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin
+                        echo "$password" | docker login -u "$username" --password-stdin
+
+                        docker build -t $DOCKER_REPO:latest .
+
+                        docker push $DOCKER_REPO:latest
                     '''
                 }
             }
         }
 
-        stage('Push Docker Image') {
+        stage('Deploy To Kubernetes') {
             steps {
                 sh '''
-                docker push $DOCKER_USER/$IMAGE_NAME
-                '''
-            }
-        }
-
-        stage('Deploy to Kubernetes') {
-            steps {
-                sh '''
-                kubectl apply -f kubernetes/deployment.yaml
-                kubectl apply -f kubernetes/service.yaml
+                    kubectl apply -f kubernetes/deployment.yaml
+                    kubectl apply -f kubernetes/service.yaml
                 '''
             }
         }
