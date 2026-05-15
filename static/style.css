@@ -1,0 +1,29 @@
+body {
+    background: black;
+    color: orange;
+    font-family: Arial;
+    text-align: center;
+}
+
+.fire-bg {
+    margin-top: 100px;
+}
+
+h1 {
+    color: red;
+    text-shadow: 0 0 20px orange;
+}
+
+input {
+    display: block;
+    margin: 20px auto;
+    padding: 10px;
+    width: 300px;
+}
+
+button {
+    background: red;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+}

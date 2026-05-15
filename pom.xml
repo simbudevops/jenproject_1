@@ -1,0 +1,38 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+
+<modelVersion>4.0.0</modelVersion>
+
+<groupId>dragon</groupId>
+<artifactId>dragon-fire-app</artifactId>
+<version>1.0</version>
+
+<build>
+    <plugins>
+
+        <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>3.1.0</version>
+
+            <executions>
+                <execution>
+                    <goals>
+                        <goal>exec</goal>
+                    </goals>
+                </execution>
+            </executions>
+
+            <configuration>
+                <executable>python3</executable>
+                <arguments>
+                    <argument>-m</argument>
+                    <argument>pytest</argument>
+                </arguments>
+            </configuration>
+
+        </plugin>
+
+    </plugins>
+</build>
+
+</project>
